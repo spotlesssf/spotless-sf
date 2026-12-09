@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Cleaning | Spotless SF</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --rust: #A84432;
+      --rust-dark: #8a3428;
+      --rust-pale: #f9f0ee;
+      --rust-mid: #f0dbd7;
+      --charcoal: #1c1c1c;
+      --gray-600: #4a4a4a;
+      --gray-400: #8a8a8a;
+      --white: #ffffff;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: #FAFAF8; color: var(--charcoal); -webkit-font-smoothing: antialiased; }
+
+    /* NAV */
+    nav { background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(168,68,50,0.10); box-shadow: 0 2px 24px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 10; }
+    .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { display: flex; align-items: center; text-decoration: none; }
+    .nav-logo svg { height: 52px; width: auto; }
+    .nav-back { font-size: 14px; font-weight: 500; color: var(--rust); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: gap 0.15s; }
+    .nav-back:hover { gap: 10px; }
+
+    /* PAGE HERO */
+    .page-hero { background: var(--rust); color: white; padding: 48px 24px 40px; text-align: center; }
+    .page-hero h1 { font-family: var(--font-serif); font-size: clamp(28px, 4vw, 42px); font-weight: 700; margin-bottom: 10px; }
+    .page-hero p { font-size: 16px; opacity: 0.85; max-width: 480px; margin: 0 auto 20px; line-height: 1.6; }
+    .trust-row { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+    .trust-pill { font-size: 13px; font-weight: 500; opacity: 0.9; display: flex; align-items: center; gap: 6px; }
+
+    /* PROGRESS */
+    .progress-wrap { max-width: 600px; margin: 40px auto 0; padding: 0 24px; }
+    .progress-steps { display: flex; align-items: center; gap: 0; }
+    .step-node { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .step-circle { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--rust-mid); background: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--gray-400); transition: all 0.3s; }
+    .step-circle.active { background: var(--rust); border-color: var(--rust); color: white; }
+    .step-circle.done { background: var(--rust-pale); border-color: var(--rust); color: var(--rust); }
+    .step-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-400); text-align: center; }
+    .step-label.active { color: var(--rust); }
+    .step-line { flex: 1; height: 2px; background: var(--rust-mid); margin-bottom: 22px; transition: background 0.3s; }
+    .step-line.done { background: var(--rust); }
+
+    /* MAIN */
+    .main-wrap { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* STEP PANELS */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* SECTION HEADINGS */
+    .field-section { margin-bottom: 32px; }
+    .field-section-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--charcoal); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1.5px solid var(--rust-mid); }
+
+    /* PILL SELECTORS */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill { padding: 10px 18px; border: 1.5px solid #e5e5e5; border-radius: 100px; font-size: 14px; font-weight: 500; color: var(--gray-600); cursor: pointer; transition: all 0.15s; background: white; user-select: none; }
+    .pill:hover { border-color: var(--rust); color: var(--rust); }
+    .pill.selected { border-color: var(--rust); background: var(--rust-pale); color: var(--rust); font-weight: 600; }
+
+    /* SERVICE CARDS */
+    .service-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .svc-card { border: 1.5px solid #e5e5e5; border-radius: 10px; padding: 20px 16px; cursor: pointer; transition: all 0.15s; background: white; position: relative; }
+    .svc-card:hover { border-color: var(--rust); }
+    .svc-card.selected { border-color: var(--rust); background: var(--rust-pale); }
+    .svc-card-icon { font-size: 22px; margin-bottom: 8px; }
+    .svc-card-name { font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+    .svc-card-desc { font-size: 12px; color: var(--gray-400); line-height: 1.5; }
+    .svc-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--rust); color: white; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; white-space: nowrap; }
+
+    /* FREQUENCY (shown only for recurring) */
+    #freq-section { transition: all 0.2s; }
+
+    /* GRID SELECTORS */
+    .num-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .num-pill { width: 56px; height: 44px; border: 1.5px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--gray-600); cursor: pointer; transition: all 0.15s; background: white; display: flex; align-items: center; justify-content: center; }
+    .num-pill:hover { border-color: var(--rust); color: var(--rust); }
+    .num-pill.selected { border-color: var(--rust); background: var(--rust-pale); color: var(--rust); }
+
+    /* ADDONS */
+    .addon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .addon-item { display: flex; align-items: center; gap: 10px; border: 1.5px solid #e5e5e5; border-radius: 8px; padding: 12px 14px; cursor: pointer; background: white; transition: all 0.15s; }
+    .addon-item:hover { border-color: var(--rust); }
+    .addon-item.selected { border-color: var(--rust); background: var(--rust-pale); }
+    .addon-check { width: 18px; height: 18px; border: 2px solid #e5e5e5; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .addon-item.selected .addon-check { background: var(--rust); border-color: var(--rust); }
+    .addon-check svg { display: none; }
+    .addon-item.selected .addon-check svg { display: block; }
+    .addon-info { flex: 1; }
+    .addon-name { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+    .addon-price { font-size: 12px; color: var(--rust); font-weight: 600; }
+
+    /* TEXTAREA */
+    textarea { width: 100%; border: 1.5px solid #e5e5e5; border-radius: 8px; padding: 12px 14px; font-size: 14px; font-family: var(--font-sans); color: var(--charcoal); resize: vertical; min-height: 90px; transition: border-color 0.15s; outline: none; }
+    textarea:focus { border-color: var(--rust); }
+
+    /* STEP 2 — PRICE SUMMARY */
+    .price-card { background: white; border: 1.5px solid var(--rust-mid); border-radius: 12px; padding: 32px 36px; margin-bottom: 24px; }
+    .price-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1.5px solid #f0f0f0; }
+    .price-main-label { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; color: var(--gray-400); text-transform: uppercase; margin-bottom: 6px; }
+    .price-main-value { font-family: var(--font-serif); font-size: 48px; font-weight: 700; color: var(--rust); line-height: 1; }
+    .price-main-sub { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+    .price-compare-badge { background: #e8f5e9; color: #2e7d32; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 100px; white-space: nowrap; }
+    .price-line-items { display: flex; flex-direction: column; gap: 10px; }
+    .price-line { display: flex; justify-content: space-between; font-size: 14px; }
+    .price-line .label { color: var(--gray-600); }
+    .price-line .val { font-weight: 600; color: var(--charcoal); }
+    .price-line.total { padding-top: 12px; border-top: 1.5px solid #f0f0f0; font-size: 16px; font-weight: 700; }
+    .price-line.total .label { color: var(--charcoal); }
+    .price-line.total .val { color: var(--rust); }
+    .price-note-box { background: var(--rust-pale); border: 1.5px solid var(--rust-mid); border-radius: 8px; padding: 14px 18px; font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 24px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+    .summary-chip { background: white; border: 1.5px solid #ebebeb; border-radius: 8px; padding: 12px 16px; }
+    .summary-chip-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 4px; }
+    .summary-chip-val { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+
+    /* STEP 3 — JOBBER */
+    .jobber-wrap { background: white; border: 1.5px solid var(--rust-mid); border-radius: 12px; overflow: hidden; min-height: 500px; }
+    .jobber-header { background: var(--rust-pale); border-bottom: 1.5px solid var(--rust-mid); padding: 20px 28px; }
+    .jobber-header h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+    .jobber-header p { font-size: 13px; color: var(--gray-400); }
+    .jobber-inner { padding: 0; }
+
+    /* BUTTONS */
+    .btn-primary { display: inline-block; background: var(--rust); color: white; padding: 15px 32px; border-radius: 4px; font-size: 15px; font-weight: 700; border: none; cursor: pointer; transition: background 0.15s, transform 0.1s; letter-spacing: 0.3px; width: 100%; text-align: center; }
+    .btn-primary:hover { background: var(--rust-dark); transform: translateY(-1px); }
+    .btn-back { display: inline-block; background: none; color: var(--rust); padding: 12px 0; font-size: 14px; font-weight: 500; border: none; cursor: pointer; transition: gap 0.15s; display: flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+    .btn-back:hover { gap: 10px; }
+    .btn-row { display: flex; gap: 12px; align-items: center; }
+
+    /* FOOTER */
+    footer { background: #1c1c1c; color: rgba(255,255,255,0.5); text-align: center; padding: 28px 24px; font-size: 13px; }
+    footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+    footer a:hover { color: var(--rust); }
+
+    @media (max-width: 600px) {
+      .service-cards { grid-template-columns: 1fr; }
+      .addon-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .price-card { padding: 24px 20px; }
+      .price-main-value { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo" aria-label="Spotless SF Home">
+      <svg viewBox="0 0 260 80" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#A84432" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="14" y="36" width="26" height="18"/><polyline points="14,36 27,27 40,36"/>
+          <rect x="20" y="43" width="7" height="11"/>
+          <rect x="40" y="31" width="28" height="23"/><polyline points="40,31 54,21 68,31"/>
+          <polyline points="44,31 54,25 64,31"/><rect x="45" y="39" width="8" height="15"/>
+          <rect x="68" y="26" width="28" height="28"/><polyline points="68,26 82,14 96,26"/>
+          <polyline points="72,26 82,18 92,26"/><rect x="75" y="36" width="8" height="18"/>
+        </g>
+        <text x="108" y="48" font-family="Georgia,'Times New Roman',serif" font-size="20" font-weight="700" fill="#A84432" letter-spacing="1">SPOTLESS SF</text>
+      </svg>
+    </a>
+    <a href="index.html" class="nav-back">← Back to site</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>See your price in 3 quick steps.</h1>
+  <p>Tell us about your home, see your instant price, then pick a time.</p>
+  <div class="trust-row">
+    <span class="trust-pill">✓ No charge until service</span>
+    <span class="trust-pill">✓ No contracts</span>
+    <span class="trust-pill">✓ Free cancellation · 24h</span>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-node">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-label active" id="sl1">Your Home</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-node">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2">See Price</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-node">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-label" id="sl3">Schedule</div>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- ── STEP 1 ── -->
+  <div class="step-panel active" id="step1">
+
+    <div class="field-section">
+      <div class="field-section-title">What type of cleaning?</div>
+      <div class="service-cards" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+        <div class="svc-card selected" data-svc="standard" onclick="selectSvc(this,'standard')">
+          <div class="svc-badge">Most Popular</div>
+          <div class="svc-card-icon">🏠</div>
+          <div class="svc-card-name">Standard Clean</div>
+          <div class="svc-card-desc">Regular maintenance cleaning. One-time or recurring.</div>
+        </div>
+        <div class="svc-card" data-svc="deep" onclick="selectSvc(this,'deep')">
+          <div class="svc-card-icon">✨</div>
+          <div class="svc-card-name">Deep Clean</div>
+          <div class="svc-card-desc">Top-to-bottom one-time reset. Great before starting a plan.</div>
+        </div>
+        <div class="svc-card" data-svc="move" onclick="selectSvc(this,'move')">
+          <div class="svc-card-icon">📦</div>
+          <div class="svc-card-name">Move In / Out</div>
+          <div class="svc-card-desc">Complete cleaning for move-in or move-out day.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-section" id="freq-section">
+      <div class="field-section-title">How often?</div>
+      <div class="pill-group">
+        <div class="pill" data-freq="weekly" onclick="selectFreq(this,'weekly')">Weekly <span style="font-size:11px;opacity:0.7;margin-left:4px;">−20%</span></div>
+        <div class="pill selected" data-freq="biweekly" onclick="selectFreq(this,'biweekly')">Biweekly <span style="font-size:11px;opacity:0.7;margin-left:4px;">−15%</span></div>
+        <div class="pill" data-freq="monthly" onclick="selectFreq(this,'monthly')">Monthly <span style="font-size:11px;opacity:0.7;margin-left:4px;">−10%</span></div>
+        <div class="pill" data-freq="onetime" onclick="selectFreq(this,'onetime')">One-time</div>
+      </div>
+      <div id="freq-savings-note" style="margin-top:10px;font-size:13px;color:var(--rust);font-weight:500;"></div>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-title">Bedrooms</div>
+      <div class="num-grid">
+        <div class="num-pill selected" data-bed="studio" onclick="selectNum('.num-pill[data-bed]',this,'bed')">Studio</div>
+        <div class="num-pill" data-bed="1br11" onclick="selectNum('.num-pill[data-bed]',this,'bed')">1</div>
+        <div class="num-pill" data-bed="2br11" onclick="selectNum('.num-pill[data-bed]',this,'bed')">2</div>
+        <div class="num-pill" data-bed="3br11" onclick="selectNum('.num-pill[data-bed]',this,'bed')">3</div>
+        <div class="num-pill" data-bed="4br11" onclick="selectNum('.num-pill[data-bed]',this,'bed')">4</div>
+      </div>
+    </div>
+
+    <div class="field-section" id="bath-section" style="display:none;">
+      <div class="field-section-title">Bathrooms</div>
+      <div class="num-grid" id="bath-pills"></div>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-title">Current condition</div>
+      <div class="pill-group">
+        <div class="pill selected" data-cond="clean" onclick="selectPillGroup('.pill[data-cond]',this)">Pretty clean</div>
+        <div class="pill" data-cond="lived" onclick="selectPillGroup('.pill[data-cond]',this)">Lived-in</div>
+        <div class="pill" data-cond="needs" onclick="selectPillGroup('.pill[data-cond]',this)">Needs work</div>
+      </div>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-title">Pets?</div>
+      <div class="pill-group">
+        <div class="pill selected" data-pet="none" onclick="selectPillGroup('.pill[data-pet]',this)">No pets</div>
+        <div class="pill" data-pet="cat" onclick="selectPillGroup('.pill[data-pet]',this)">Cat(s)</div>
+        <div class="pill" data-pet="dog" onclick="selectPillGroup('.pill[data-pet]',this)">Dog(s)</div>
+        <div class="pill" data-pet="both" onclick="selectPillGroup('.pill[data-pet]',this)">Both</div>
+      </div>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-title">Add-ons <span style="font-size:13px;font-weight:400;color:var(--gray-400);">(optional)</span></div>
+      <div class="addon-grid">
+        <div class="addon-item" data-addon="fridge" data-price="25" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Inside Fridge</div><div class="addon-price">+$25</div></div>
+        </div>
+        <div class="addon-item" data-addon="oven" data-price="25" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Inside Oven</div><div class="addon-price">+$25</div></div>
+        </div>
+        <div class="addon-item" data-addon="windows" data-price="35" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Interior Windows</div><div class="addon-price">+$35</div></div>
+        </div>
+        <div class="addon-item" data-addon="cabinets" data-price="40" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Inside Cabinets</div><div class="addon-price">+$40</div></div>
+        </div>
+        <div class="addon-item" data-addon="baseboards" data-price="30" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Baseboards</div><div class="addon-price">+$30</div></div>
+        </div>
+        <div class="addon-item" data-addon="patio" data-price="25" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Patio / Balcony</div><div class="addon-price">+$25</div></div>
+        </div>
+        <div class="addon-item" data-addon="blinds" data-price="30" onclick="toggleAddon(this)">
+          <div class="addon-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="addon-info"><div class="addon-name">Blinds & Shutters</div><div class="addon-price">+$30</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-title">Special requests <span style="font-size:13px;font-weight:400;color:var(--gray-400);">(optional)</span></div>
+      <textarea id="notes" placeholder="Anything we should know — a tricky area, specific products to avoid, entry instructions…"></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="goToStep2()">See My Price →</button>
+  </div>
+
+  <!-- ── STEP 2 ── -->
+  <div class="step-panel" id="step2">
+    <button class="btn-back" onclick="goToStep(1)">← Edit details</button>
+
+    <div class="price-card">
+      <div class="price-card-header">
+        <div>
+          <div class="price-main-label">Your estimated price</div>
+          <div class="price-main-value" id="s2-price">$220</div>
+          <div class="price-main-sub" id="s2-price-sub">per visit · biweekly</div>
+        </div>
+        <div class="price-compare-badge" id="s2-savings-badge" style="display:none;"></div>
+      </div>
+      <div class="price-line-items" id="s2-line-items"></div>
+    </div>
+
+    <div class="summary-grid" id="s2-summary-grid"></div>
+
+    <div class="price-note-box">
+      This is an estimate based on what you've told us. The final price is confirmed once we see the space — if anything changes, we'll let you know before we start. <strong>No charge until service.</strong>
+    </div>
+
+    <button class="btn-primary" onclick="goToStep(3)">Pick a Time & Book →</button>
+  </div>
+
+  <!-- ── STEP 3 ── -->
+  <div class="step-panel" id="step3">
+    <button class="btn-back" onclick="goToStep(2)">← Back to price</button>
+    <div class="jobber-wrap">
+      <div class="jobber-header">
+        <h3>Schedule your cleaning</h3>
+        <p>Fill out the form below and we'll confirm your booking within 2 hours.</p>
+      </div>
+      <div class="jobber-inner">
+        <div id="6e7fad45-e3aa-453d-9b1d-d0027a44f21d-4826302" style="padding: 8px;"></div>
+        <link rel="stylesheet" href="https://d3ey4dbjkt2f6s.cloudfront.net/assets/external/work_request_embed.css" media="screen" />
+        <script src="https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js"
+          clienthub_id="6e7fad45-e3aa-453d-9b1d-d0027a44f21d-4826302"
+          form_url="https://clienthub.getjobber.com/client_hubs/6e7fad45-e3aa-453d-9b1d-d0027a44f21d/public/work_request/embedded_work_request_form?form_id=4826302">
+        </script>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 Spotless SF · <a href="index.html">Home</a> · <a href="about.html">About Us</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms and Conditions</a></p>
+</footer>
+
+<script>
+// ── State ──
+const state = {
+  svc: 'standard',
+  freq: 'biweekly',
+  bed: 'studio',
+  bath: null,
+  addons: 0,
+  addonList: []
+};
+
+// ── Pricing tables ──
+const prices = {
+  onetime:  {studio:150,'1br11':179,'2br11':219,'2br22':259,'3br11':269,'3br22':289,'3br33':319,'4br11':369,'4br22':389,'4br33':410,'4br44':430},
+  monthly:  {studio:135,'1br11':161,'2br11':197,'2br22':233,'3br11':242,'3br22':260,'3br33':287,'4br11':332,'4br22':350,'4br33':369,'4br44':387},
+  biweekly: {studio:128,'1br11':152,'2br11':186,'2br22':220,'3br11':229,'3br22':246,'3br33':271,'4br11':314,'4br22':331,'4br33':348,'4br44':366},
+  weekly:   {studio:120,'1br11':143,'2br11':175,'2br22':207,'3br11':215,'3br22':231,'3br33':255,'4br11':295,'4br22':311,'4br33':328,'4br44':344},
+  deep:     {studio:239,'1br11':285,'2br11':335,'2br22':379,'3br11':465,'3br22':490,'3br33':519,'4br11':529,'4br22':549,'4br33':569,'4br44':619},
+  move:     {studio:279,'1br11':339,'2br11':399,'2br22':435,'3br11':489,'3br22':529,'3br33':569,'4br11':639,'4br22':679,'4br33':719,'4br44':759},
+};
+
+// Bath options per bed selection
+const bathOpts = {
+  studio: [],
+  '1br11': [{val:'1br11',label:'1'}],
+  '2br11': [{val:'2br11',label:'1'},{val:'2br22',label:'2'}],
+  '3br11': [{val:'3br11',label:'1'},{val:'3br22',label:'2'},{val:'3br33',label:'3'}],
+  '4br11': [{val:'4br11',label:'1'},{val:'4br22',label:'2'},{val:'4br33',label:'3'},{val:'4br44',label:'4'}],
+};
+
+function selectSvc(el, svc) {
+  document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.svc = svc;
+  document.getElementById('freq-section').style.display = svc === 'standard' ? '' : 'none';
+}
+
+function selectFreq(el, freq) {
+  document.querySelectorAll('.pill[data-freq]').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  state.freq = freq;
+}
+
+function selectNum(selector, el, key) {
+  document.querySelectorAll(selector).forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  const bed = el.dataset.bed;
+  if (bed !== undefined) {
+    state.bed = bed;
+    renderBaths(bed);
+  }
+}
+
+function renderBaths(bed) {
+  const opts = bathOpts[bed] || [];
+  const bathSection = document.getElementById('bath-section');
+  const bathPills = document.getElementById('bath-pills');
+  if (opts.length === 0) { bathSection.style.display = 'none'; state.bath = null; return; }
+  bathSection.style.display = '';
+  bathPills.innerHTML = '';
+  opts.forEach((o, i) => {
+    const d = document.createElement('div');
+    d.className = 'num-pill' + (i === 0 ? ' selected' : '');
+    d.dataset.bathVal = o.val;
+    d.textContent = o.label;
+    d.onclick = function() {
+      document.querySelectorAll('.num-pill[data-bath-val]').forEach(p => p.classList.remove('selected'));
+      d.classList.add('selected');
+      state.bath = o.val;
+    };
+    bathPills.appendChild(d);
+    if (i === 0) state.bath = o.val;
+  });
+}
+
+function selectPillGroup(selector, el) {
+  document.querySelectorAll(selector).forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleAddon(el) {
+  el.classList.toggle('selected');
+  recalcAddons();
+}
+
+function recalcAddons() {
+  let total = 0;
+  const names = [];
+  document.querySelectorAll('.addon-item.selected').forEach(a => {
+    total += parseInt(a.dataset.price);
+    names.push(a.querySelector('.addon-name').textContent + ' (+$' + a.dataset.price + ')');
+  });
+  state.addons = total;
+  state.addonList = names;
+}
+
+// ── Sizing label ──
+function sizeLabel(key) {
+  const map = {studio:'Studio','1br11':'1 Bed / 1 Bath','2br11':'2 Bed / 1 Bath','2br22':'2 Bed / 2 Bath','3br11':'3 Bed / 1 Bath','3br22':'3 Bed / 2 Bath','3br33':'3 Bed / 3 Bath','4br11':'4 Bed / 1 Bath','4br22':'4 Bed / 2 Bath','4br33':'4 Bed / 3 Bath','4br44':'4 Bed / 4 Bath'};
+  return map[key] || key;
+}
+
+// ── Compute price key ──
+function priceKey() {
+  if (state.svc === 'deep') return 'deep';
+  if (state.svc === 'move') return 'move';
+  // standard
+  if (state.freq === 'onetime') return 'onetime';
+  return state.freq;
+}
+
+function sizeKey() {
+  if (state.svc === 'recurring' || state.svc === 'deep' || state.svc === 'move') {
+    // use bath selection if available
+    return state.bath || state.bed;
+  }
+  return state.bed;
+}
+
+// ── Go to step 2 ──
+function goToStep2() {
+  const pk = priceKey();
+  const sk = sizeKey();
+  const base = prices[pk]?.[sk] ?? 150;
+  const total = base + state.addons;
+
+  // Price display
+  document.getElementById('s2-price').textContent = '$' + total;
+
+  // Sub label
+  const subMap = {weekly:'per visit · weekly',biweekly:'per visit · biweekly',monthly:'per visit · monthly',onetime:'one-time clean',deep:'one-time deep clean',move:'one-time move clean'};
+  document.getElementById('s2-price-sub').textContent = subMap[pk] || '';
+
+  // Savings badge
+  const badge = document.getElementById('s2-savings-badge');
+  if (['weekly','biweekly','monthly'].includes(pk)) {
+    const oneTime = prices.onetime[sk];
+    const pct = pk === 'weekly' ? 20 : pk === 'biweekly' ? 15 : 10;
+    badge.textContent = 'Save ' + pct + '% vs one-time';
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Line items
+  const lines = document.getElementById('s2-line-items');
+  let html = '<div class="price-line"><span class="label">Base clean</span><span class="val">$' + base + '</span></div>';
+  state.addonList.forEach(a => {
+    const parts = a.match(/(.+) \(\+\$(\d+)\)/);
+    if (parts) html += '<div class="price-line"><span class="label">' + parts[1] + '</span><span class="val">+$' + parts[2] + '</span></div>';
+  });
+  if (state.addons > 0) {
+    html += '<div class="price-line total"><span class="label">Total estimated</span><span class="val">$' + total + '</span></div>';
+  }
+  lines.innerHTML = html;
+
+  // Summary chips
+  const svcNames = {standard:'Standard Clean',deep:'Deep Clean',move:'Move In / Out'};
+  const freqNames = {weekly:'Weekly',biweekly:'Biweekly',monthly:'Monthly',onetime:'One-time'};
+  let chips = '<div class="summary-chip"><div class="summary-chip-label">Service</div><div class="summary-chip-val">' + svcNames[state.svc] + '</div></div>';
+  if (state.svc === 'standard') chips += '<div class="summary-chip"><div class="summary-chip-label">Frequency</div><div class="summary-chip-val">' + freqNames[state.freq] + '</div></div>';
+  chips += '<div class="summary-chip"><div class="summary-chip-label">Home size</div><div class="summary-chip-val">' + sizeLabel(sk) + '</div></div>';
+  document.getElementById('s2-summary-grid').innerHTML = chips;
+
+  goToStep(2);
+}
+
+// ── Step navigation ──
+function goToStep(n) {
+  document.querySelectorAll('.step-panel').forEach((p, i) => {
+    p.classList.toggle('active', i + 1 === n);
+  });
+  // Progress circles
+  for (let i = 1; i <= 3; i++) {
+    const sc = document.getElementById('sc' + i);
+    const sl = document.getElementById('sl' + i);
+    if (i < n) { sc.className = 'step-circle done'; sl.className = 'step-label'; sc.textContent = '✓'; }
+    else if (i === n) { sc.className = 'step-circle active'; sl.className = 'step-label active'; sc.textContent = i; }
+    else { sc.className = 'step-circle'; sl.className = 'step-label'; sc.textContent = i; }
+  }
+  for (let i = 1; i <= 2; i++) {
+    document.getElementById('line' + i).className = 'step-line' + (i < n ? ' done' : '');
+  }
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
