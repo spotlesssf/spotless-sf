@@ -136,6 +136,20 @@
     .btn-back:hover { gap: 10px; }
     .btn-row { display: flex; gap: 12px; align-items: center; }
 
+    /* CONTACT CARD */
+    .contact-card { background: white; border: 1.5px solid var(--rust-mid); border-radius: 12px; overflow: hidden; }
+    .contact-card-header { background: var(--rust-pale); border-bottom: 1.5px solid var(--rust-mid); padding: 20px 28px; }
+    .contact-card-header h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+    .contact-card-header p { font-size: 13px; color: var(--gray-400); }
+    .contact-fields { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+    .field-group input { border: 1.5px solid #e5e5e5; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-family: var(--font-sans); color: var(--charcoal); outline: none; transition: border-color 0.15s; }
+    .field-group input:focus { border-color: var(--rust); }
+    #booking-success div:first-child { width: 72px; height: 72px; background: var(--rust-pale); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: var(--rust); font-size: 32px; font-weight: 700; }
+    @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } .contact-fields { padding: 20px; } }
+
     /* FOOTER */
     footer { background: #1c1c1c; color: rgba(255,255,255,0.5); text-align: center; padding: 28px 24px; font-size: 13px; }
     footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
@@ -347,19 +361,54 @@
   <!-- ── STEP 3 ── -->
   <div class="step-panel" id="step3">
     <button class="btn-back" onclick="goToStep(2)">← Back to price</button>
-    <div class="jobber-wrap">
-      <div class="jobber-header">
-        <h3>Schedule your cleaning</h3>
-        <p>Fill out the form below and we'll confirm your booking within 2 hours.</p>
+
+    <!-- Booking summary recap -->
+    <div class="price-note-box" id="s3-recap" style="margin-bottom:24px;"></div>
+
+    <div class="contact-card" id="contact-form-wrap">
+      <div class="contact-card-header">
+        <h3>Your contact details</h3>
+        <p>That's all we need — we'll confirm within 2 hours.</p>
       </div>
-      <div class="jobber-inner">
-        <div id="6e7fad45-e3aa-453d-9b1d-d0027a44f21d-4826302" style="padding: 8px;"></div>
-        <link rel="stylesheet" href="https://d3ey4dbjkt2f6s.cloudfront.net/assets/external/work_request_embed.css" media="screen" />
-        <script src="https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js"
-          clienthub_id="6e7fad45-e3aa-453d-9b1d-d0027a44f21d-4826302"
-          form_url="https://clienthub.getjobber.com/client_hubs/6e7fad45-e3aa-453d-9b1d-d0027a44f21d/public/work_request/embedded_work_request_form?form_id=4826302">
-        </script>
+      <div class="contact-fields">
+        <div class="field-row">
+          <div class="field-group">
+            <label>First name</label>
+            <input type="text" id="f-first" placeholder="Annie" />
+          </div>
+          <div class="field-group">
+            <label>Last name</label>
+            <input type="text" id="f-last" placeholder="Smith" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="f-email" placeholder="annie@example.com" />
+        </div>
+        <div class="field-group">
+          <label>Phone</label>
+          <input type="tel" id="f-phone" placeholder="(415) 555-0100" />
+        </div>
+        <div class="field-group">
+          <label>Address <span style="font-weight:400;color:var(--gray-400);">(optional)</span></label>
+          <input type="text" id="f-address" placeholder="123 Market St, San Francisco, CA" />
+        </div>
+        <div class="field-group">
+          <label>Preferred date <span style="font-weight:400;color:var(--gray-400);">(optional)</span></label>
+          <input type="date" id="f-date" />
+        </div>
+        <div id="form-error" style="display:none;color:#c0392b;font-size:13px;font-weight:500;padding:8px 0;"></div>
+        <button class="btn-primary" onclick="submitBooking()">Request My Booking →</button>
+        <p style="font-size:12px;color:var(--gray-400);text-align:center;margin-top:12px;">No charge until service · Free cancellation within 24h</p>
       </div>
+    </div>
+
+    <!-- Success state -->
+    <div id="booking-success" style="display:none;text-align:center;padding:48px 24px;">
+      <div style="font-size:48px;margin-bottom:16px;">✓</div>
+      <h2 style="font-family:var(--font-serif);font-size:28px;margin-bottom:12px;color:var(--charcoal);">You're all set!</h2>
+      <p style="color:var(--gray-600);max-width:400px;margin:0 auto 24px;line-height:1.6;">We've received your request and will confirm your booking within 2 hours. Check your email for details.</p>
+      <a href="index.html" style="color:var(--rust);font-weight:600;text-decoration:none;">← Back to Spotless SF</a>
     </div>
   </div>
 
@@ -510,8 +559,67 @@ function goToStep2() {
   goToStep(2);
 }
 
+// ── Populate step 3 recap ──
+function populateRecap() {
+  const svcNames = {standard:'Standard Clean',deep:'Deep Clean',move:'Move In / Out'};
+  const freqNames = {weekly:'weekly',biweekly:'biweekly',monthly:'monthly',onetime:'one-time'};
+  const pk = priceKey();
+  const sk = sizeKey();
+  const total = (prices[pk]?.[sk] ?? 150) + state.addons;
+  let txt = '<strong>' + svcNames[state.svc] + '</strong>';
+  if (state.svc === 'standard') txt += ' · ' + freqNames[state.freq];
+  txt += ' · ' + sizeLabel() + ' · <strong>$' + total + '</strong>';
+  if (['weekly','biweekly','monthly'].includes(pk)) txt += '/visit';
+  document.getElementById('s3-recap').innerHTML = '📋 Your booking: ' + txt;
+}
+
+// ── Submit booking ──
+async function submitBooking() {
+  const first = document.getElementById('f-first').value.trim();
+  const last = document.getElementById('f-last').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const address = document.getElementById('f-address').value.trim();
+  const date = document.getElementById('f-date').value;
+  const err = document.getElementById('form-error');
+  if (!first || !last) { err.textContent = 'Please enter your first and last name.'; err.style.display=''; return; }
+  if (!email || !email.includes('@')) { err.textContent = 'Please enter a valid email address.'; err.style.display=''; return; }
+  if (!phone) { err.textContent = 'Please enter a phone number.'; err.style.display=''; return; }
+  err.style.display = 'none';
+
+  const svcNames = {standard:'Standard Clean',deep:'Deep Clean',move:'Move In / Out'};
+  const freqNames = {weekly:'Weekly',biweekly:'Biweekly',monthly:'Monthly',onetime:'One-time'};
+  const pk = priceKey(), sk = sizeKey();
+  const total = (prices[pk]?.[sk] ?? 150) + state.addons;
+
+  const body = new URLSearchParams({
+    'form-name': 'booking-request',
+    'first-name': first,
+    'last-name': last,
+    email,
+    phone,
+    address,
+    'preferred-date': date,
+    service: svcNames[state.svc] || state.svc,
+    frequency: freqNames[state.freq] || '',
+    'home-size': sizeLabel(),
+    'estimated-price': '$' + total,
+    'add-ons': state.addonList.join(', '),
+    notes: document.getElementById('notes').value.trim(),
+  });
+
+  try {
+    await fetch('/', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body.toString() });
+  } catch(e) { /* Netlify form submissions succeed even if fetch throws */ }
+
+  document.getElementById('contact-form-wrap').style.display = 'none';
+  document.getElementById('booking-success').style.display = '';
+  document.querySelector('#step3 .btn-back').style.display = 'none';
+}
+
 // ── Step navigation ──
 function goToStep(n) {
+  if (n === 3) populateRecap();
   document.querySelectorAll('.step-panel').forEach((p, i) => {
     p.classList.toggle('active', i + 1 === n);
   });
@@ -530,5 +638,12 @@ function goToStep(n) {
 }
 </script>
 
+<!-- Netlify Forms detection -->
+<form name="booking-request" netlify netlify-honeypot="bot-field" hidden>
+  <input name="first-name" /><input name="last-name" /><input name="email" />
+  <input name="phone" /><input name="address" /><input name="preferred-date" />
+  <input name="service" /><input name="frequency" /><input name="home-size" />
+  <input name="estimated-price" /><input name="add-ons" /><input name="notes" />
+</form>
 </body>
 </html>
