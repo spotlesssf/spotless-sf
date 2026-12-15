@@ -32,6 +32,24 @@
 
         savedY = currentY;
       }, { passive: true });
+
+      // When Jobber advances to the next step the iframe resizes significantly.
+      // Scroll to the top of the form so the user sees the new step from the start.
+      var lastIframeHeight = 0;
+      var iframeWatcher = new MutationObserver(function() {
+        var iframe = document.querySelector('iframe');
+        if (!iframe) return;
+        iframeWatcher.disconnect();
+        new ResizeObserver(function(entries) {
+          var h = entries[0].contentRect.height;
+          if (Math.abs(h - lastIframeHeight) > 80 && lastIframeHeight > 0) {
+            var formCard = document.querySelector('.form-card');
+            if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          lastIframeHeight = h;
+        }).observe(iframe);
+      });
+      iframeWatcher.observe(document.body, { childList: true, subtree: true });
     });
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
