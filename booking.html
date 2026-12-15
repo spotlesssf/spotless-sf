@@ -15,8 +15,9 @@
       window.addEventListener('scroll', function() {
         var currentY = window.scrollY;
 
-        // Sudden jump UP of 60px+ while scrolled down = iframe focus scroll
-        if (currentY < savedY - 60 && savedY > 100) {
+        // Jump to near page-top (under 80px) while scrolled well down = iframe focus scroll
+        // Normal upward scrolling won't jump all the way to <80px in one event
+        if (currentY < 80 && savedY > 300) {
           if (!ticking) {
             ticking = true;
             var restoreY = savedY;
