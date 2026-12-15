@@ -93,5 +93,15 @@
   <p>© 2026 Spotless SF · <a href="index.html">Home</a> · <a href="about.html">About Us</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms and Conditions</a></p>
 </footer>
 
+<script>
+  // Jobber's embed script calls window.scrollTo(0,0) on iframe resize after each selection.
+  // Suppress any scroll-to-top while the user is scrolled more than 80px down the page.
+  const _origScrollTo = window.scrollTo.bind(window);
+  window.scrollTo = function(x, y) {
+    const args = (typeof x === 'object') ? x : {left: x, top: y};
+    if ((args.top === 0 || args.top === undefined) && window.scrollY > 80) return;
+    _origScrollTo.apply(window, arguments);
+  };
+</script>
 </body>
 </html>
