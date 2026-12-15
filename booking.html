@@ -5,32 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Book a Cleaning | Spotless SF</title>
   <script>
-    // Must run before Jobber script loads.
-    // Jobber's embed resizes its iframe on each selection and scrolls the parent to top.
-    // Suppress any scroll-to-top while the user is scrolled down.
-    function _suppressTopScroll(orig) {
-      return function() {
-        var a = arguments[0];
-        var top = (typeof a === 'object' && a !== null) ? (a.top || 0) : (arguments[1] || 0);
-        if (top === 0 && window.scrollY > 80) return;
-        return orig.apply(window, arguments);
-      };
-    }
-    window.scrollTo = _suppressTopScroll(window.scrollTo.bind(window));
-    window.scroll   = _suppressTopScroll(window.scroll.bind(window));
-
-    // Also intercept direct scrollTop assignments on <html> and <body>
-    function _interceptScrollTop(el) {
-      var _v = 0;
-      Object.defineProperty(el, 'scrollTop', {
-        get: function() { return _v; },
-        set: function(v) { if (v === 0 && window.scrollY > 80) return; _v = v; el.scrollTop = v; },
-        configurable: true
-      });
-    }
+    // When a radio/checkbox inside the Jobber iframe is clicked, the browser
+    // scrolls the parent page to bring the focused iframe element into view.
+    // Fix: watch the iframe for resize events (Jobber resizes it after each click)
+    // and immediately restore the scroll position if it jumped up unexpectedly.
     document.addEventListener('DOMContentLoaded', function() {
-      _interceptScrollTop(document.documentElement);
-      _interceptScrollTop(document.body);
+      var savedY = 0;
+
+      // Track user's scroll position continuously
+      window.addEventListener('scroll', function() {
+        // Only save when user is genuinely scrolled down and scroll isn't a jump-back
+        if (window.scrollY > savedY || window.scrollY > 200) {
+          savedY = window.scrollY;
+        }
+      }, { passive: true });
+
+      // Watch for Jobber iframe resize and restore scroll position
+      var observer = new MutationObserver(function() {
+        var iframe = document.querySelector('iframe');
+        if (!iframe) return;
+        new ResizeObserver(function() {
+          if (savedY > 100 && window.scrollY < savedY - 60) {
+            window.scrollTo({ top: savedY, behavior: 'instant' });
+          }
+        }).observe(iframe);
+        observer.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
     });
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
