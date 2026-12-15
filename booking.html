@@ -4,6 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Book a Cleaning | Spotless SF</title>
+  <script>
+    // Must run before Jobber script loads.
+    // Jobber's embed resizes its iframe on each selection and scrolls the parent to top.
+    // Suppress any scroll-to-top while the user is scrolled down.
+    function _suppressTopScroll(orig) {
+      return function() {
+        var a = arguments[0];
+        var top = (typeof a === 'object' && a !== null) ? (a.top || 0) : (arguments[1] || 0);
+        if (top === 0 && window.scrollY > 80) return;
+        return orig.apply(window, arguments);
+      };
+    }
+    window.scrollTo = _suppressTopScroll(window.scrollTo.bind(window));
+    window.scroll   = _suppressTopScroll(window.scroll.bind(window));
+
+    // Also intercept direct scrollTop assignments on <html> and <body>
+    function _interceptScrollTop(el) {
+      var _v = 0;
+      Object.defineProperty(el, 'scrollTop', {
+        get: function() { return _v; },
+        set: function(v) { if (v === 0 && window.scrollY > 80) return; _v = v; el.scrollTop = v; },
+        configurable: true
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      _interceptScrollTop(document.documentElement);
+      _interceptScrollTop(document.body);
+    });
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -93,15 +122,5 @@
   <p>© 2026 Spotless SF · <a href="index.html">Home</a> · <a href="about.html">About Us</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms and Conditions</a></p>
 </footer>
 
-<script>
-  // Jobber's embed script calls window.scrollTo(0,0) on iframe resize after each selection.
-  // Suppress any scroll-to-top while the user is scrolled more than 80px down the page.
-  const _origScrollTo = window.scrollTo.bind(window);
-  window.scrollTo = function(x, y) {
-    const args = (typeof x === 'object') ? x : {left: x, top: y};
-    if ((args.top === 0 || args.top === undefined) && window.scrollY > 80) return;
-    _origScrollTo.apply(window, arguments);
-  };
-</script>
 </body>
 </html>
