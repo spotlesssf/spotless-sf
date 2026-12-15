@@ -5,33 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Book a Cleaning | Spotless SF</title>
   <script>
-    // When a radio/checkbox inside the Jobber iframe is clicked, the browser
-    // scrolls the parent page to bring the focused iframe element into view.
-    // Fix: watch the iframe for resize events (Jobber resizes it after each click)
-    // and immediately restore the scroll position if it jumped up unexpectedly.
+    // When a radio button inside the Jobber iframe is clicked, the browser
+    // natively scrolls the parent page to bring the focused element into view.
+    // Fix: detect any sudden upward scroll jump and snap back before next paint.
     document.addEventListener('DOMContentLoaded', function() {
       var savedY = 0;
+      var ticking = false;
 
-      // Track user's scroll position continuously
       window.addEventListener('scroll', function() {
-        // Only save when user is genuinely scrolled down and scroll isn't a jump-back
-        if (window.scrollY > savedY || window.scrollY > 200) {
-          savedY = window.scrollY;
-        }
-      }, { passive: true });
+        var currentY = window.scrollY;
 
-      // Watch for Jobber iframe resize and restore scroll position
-      var observer = new MutationObserver(function() {
-        var iframe = document.querySelector('iframe');
-        if (!iframe) return;
-        new ResizeObserver(function() {
-          if (savedY > 100 && window.scrollY < savedY - 60) {
-            window.scrollTo({ top: savedY, behavior: 'instant' });
+        // Sudden jump UP of 60px+ while scrolled down = iframe focus scroll
+        if (currentY < savedY - 60 && savedY > 100) {
+          if (!ticking) {
+            ticking = true;
+            var restoreY = savedY;
+            requestAnimationFrame(function() {
+              window.scrollTo(0, restoreY);
+              ticking = false;
+            });
           }
-        }).observe(iframe);
-        observer.disconnect();
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
+          return; // don't update savedY
+        }
+
+        savedY = currentY;
+      }, { passive: true });
     });
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
